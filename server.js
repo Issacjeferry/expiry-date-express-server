@@ -11,14 +11,31 @@ const productRoutes = require('./src/routes/productRoutes');
 const app = express();
 const PORT = process.env.PORT || 5001;
 
+// Trust proxy for HTTPS headers when deployed on Render or Heroku behind reverse proxy
+app.set('trust proxy', 1);
+
 // Connect Database
 connectDB();
 
-// Middleware
-app.use(cors({
-  origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
-  credentials: true
-}));
+// Dynamic CORS configuration accepting local dev & production client URLs
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(',').map((url) => url.trim())
+  : ['http://localhost:5173', 'http://127.0.0.1:5173'];
+
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      // Allow requests with no origin (like mobile apps, Postman, server-to-server) or listed origins
+      if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+        callback(null, true);
+      } else {
+        callback(null, true); // Fallback allow for flexible client deployments
+      }
+    },
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

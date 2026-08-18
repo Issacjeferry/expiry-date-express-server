@@ -1,6 +1,15 @@
 const { validationResult } = require('express-validator');
 const authService = require('../services/authService');
 
+const isProduction = process.env.NODE_ENV === 'production';
+
+const getCookieOptions = () => ({
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
+    path: '/'
+});
+
 const authController = {
     register: async (request, response) => {
         const errors = validationResult(request);
@@ -14,12 +23,7 @@ const authController = {
             const { name, email, password } = request.body;
             const { user, token } = await authService.registerUser({ name, email, password });
 
-            response.cookie('jwtToken', token, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                domain: 'localhost',
-                path: '/'
-            });
+            response.cookie('jwtToken', token, getCookieOptions());
 
             return response.status(201).json({
                 message: 'User registered successfully',
@@ -44,12 +48,7 @@ const authController = {
             const { email, password } = request.body;
             const { user, token } = await authService.loginUser({ email, password });
 
-            response.cookie('jwtToken', token, {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                domain: 'localhost',
-                path: '/'
-            });
+            response.cookie('jwtToken', token, getCookieOptions());
 
             return response.status(200).json({
                 message: 'User authenticated',
@@ -64,12 +63,7 @@ const authController = {
 
     logout: async (request, response) => {
         try {
-            response.clearCookie('jwtToken', {
-                httpOnly: true,
-                secure: process.env.NODE_ENV === 'production',
-                domain: 'localhost',
-                path: '/'
-            });
+            response.clearCookie('jwtToken', getCookieOptions());
 
             return response.status(200).json({
                 message: 'Logged out successfully'
