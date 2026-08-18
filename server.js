@@ -11,21 +11,27 @@ const productRoutes = require('./src/routes/productRoutes');
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-// Trust proxy for HTTPS headers when deployed on Render or Heroku behind reverse proxy
+// Trust proxy for HTTPS headers when deployed on Render behind reverse proxy
 app.set('trust proxy', 1);
 
 // Connect Database
 connectDB();
 
-// Dynamic CORS configuration accepting local dev & production client URLs
-const allowedOrigins = process.env.CLIENT_URL
+// CORS configuration supporting local dev and Netlify production client URLs
+const defaultOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'https://bestbefore1.netlify.app',
+];
+const envOrigins = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(',').map((url) => url.trim())
-  : ['http://localhost:5173', 'http://127.0.0.1:5173'];
+  : [];
+const allowedOrigins = Array.from(new Set([...defaultOrigins, ...envOrigins]));
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps, Postman, server-to-server) or listed origins
+      // Allow requests with no origin (like mobile apps, Postman) or listed allowed origins
       if (!origin || allowedOrigins.indexOf(origin) !== -1) {
         callback(null, true);
       } else {

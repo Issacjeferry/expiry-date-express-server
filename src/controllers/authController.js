@@ -27,7 +27,8 @@ const authController = {
 
             return response.status(201).json({
                 message: 'User registered successfully',
-                user: user
+                user: user,
+                token: token
             });
         } catch (error) {
             return response.status(error.statusCode || 500).json({
@@ -52,7 +53,8 @@ const authController = {
 
             return response.status(200).json({
                 message: 'User authenticated',
-                user: user
+                user: user,
+                token: token
             });
         } catch (error) {
             return response.status(error.statusCode || 400).json({
